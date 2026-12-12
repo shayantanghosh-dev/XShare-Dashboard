@@ -1,0 +1,16 @@
+/* XShare — global base reset.
+   Component + theme styling lives in App.css; this just establishes a clean,
+   left-aligned, full-height root (replaces the old Vite template boilerplate). */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+body { margin: 0; }
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}

@@ -1,0 +1,128 @@
+import { useState } from 'react'
+import { supabase } from '../supabase.js'
+
+export function AuthScreen() {
+  const [mode, setMode] = useState('login') // 'login' | 'register' | 'forgot'
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const isForgot = mode === 'forgot'
+  const isRegister = mode === 'register'
+
+  function go(nextMode) {
+    setMode(nextMode)
+    setError('')
+    setNotice('')
+  }
+
+  async function handleEmailSubmit(e) {
+    e.preventDefault()
+    setError('')
+    setNotice('')
+    setBusy(true)
+    try {
+      if (isForgot) {
+        const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: window.location.origin,
+        })
+        if (err) throw err
+        setNotice('Password reset link sent. Check your inbox.')
+      } else if (isRegister) {
+        const { data, error: err } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { full_name: name.trim() },
+            emailRedirectTo: window.location.origin,
+          },
+        })
+        if (err) throw err
+        // No session => email confirmation is enabled; prompt the user.
+        if (!data.session) {
+          setNotice('Account created. Check your email to confirm, then sign in.')
+          setMode('login')
+        }
+      } else {
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        })
+        if (err) throw err
+      }
+    } catch (err) {
+      setError(err?.message || 'Something went wrong. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="auth-screen">
+      <div className="auth-bg" aria-hidden="true" />
+      <div className="auth-card">
+        <div className="auth-brand">
+          <span className="auth-brand-mark">XShare</span>
+        </div>
+        <p className="auth-tagline">
+          Hackathons · Internships · Jobs · Scholarships — plus your personal resume toolkit.
+        </p>
+
+        <h1 className="auth-subhead">{isForgot ? 'Reset your password' : isRegister ? 'Create your account' : 'Welcome back'}</h1>
+
+        {error && <div className="auth-error">{error}</div>}
+        {notice && <div className="auth-notice">{notice}</div>}
+
+        <form className="auth-form" onSubmit={handleEmailSubmit}>
+          {isRegister && (
+            <label className="auth-field">
+              <span className="auth-label">Full name</span>
+              <input
+                className="auth-input" type="text" required value={name}
+                onChange={e => setName(e.target.value)}
+                placeholder="Ada Lovelace" autoComplete="name"
+              />
+            </label>
+          )}
+          <label className="auth-field">
+            <span className="auth-label">Email</span>
+            <input
+              className="auth-input" type="email" required value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="you@example.com" autoComplete="email"
+            />
+          </label>
+          {!isForgot && (
+            <label className="auth-field">
+              <span className="auth-label">Password</span>
+              <input
+                className="auth-input" type="password" required minLength={isRegister ? 8 : undefined} value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder="••••••••"
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+              />
+            </label>
+          )}
+
+          <button className="auth-btn-primary" type="submit" disabled={busy}>
+            {busy ? 'Please wait…' : isForgot ? 'Send reset link' : isRegister ? 'Create account' : 'Sign in'}
+          </button>
+        </form>
+
+        <div className="auth-foot">
+          {mode === 'login' ? (
+            <>
+              <button type="button" className="auth-link" onClick={() => go('register')} disabled={busy}>Create account</button>
+              <button type="button" className="auth-link" onClick={() => go('forgot')} disabled={busy}>Forgot password?</button>
+            </>
+          ) : (
+            <button type="button" className="auth-link" onClick={() => go('login')} disabled={busy}>← Back to sign in</button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
