@@ -11,6 +11,10 @@ import { AuthContext } from './auth-context.js'
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [recovering, setRecovering] = useState(() =>
+    window.location.pathname === '/reset-password' ||
+    new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery'
+  )
 
   useEffect(() => {
     let active = true
@@ -21,7 +25,8 @@ export function AuthProvider({ children }) {
       setLoading(false)
     })
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
       setSession(newSession)
       setLoading(false)
     })
@@ -36,6 +41,11 @@ export function AuthProvider({ children }) {
     session,
     user: session?.user ?? null,
     loading,
+    recovering,
+    finishRecovery: () => {
+      window.history.replaceState(null, '', '/')
+      setRecovering(false)
+    },
     signOut: () => supabase.auth.signOut(),
   }
 

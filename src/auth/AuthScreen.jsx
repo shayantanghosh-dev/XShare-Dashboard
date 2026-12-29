@@ -27,7 +27,7 @@ export function AuthScreen() {
     try {
       if (isForgot) {
         const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: window.location.origin,
+          redirectTo: new URL("/reset-password", window.location.origin).href,
         })
         if (err) throw err
         setNotice('Password reset link sent. Check your inbox.')

@@ -57,3 +57,15 @@ Backend companion: [XShare Scraper](https://github.com/shayantanghosh-dev/xshare
 ### Release status
 
 Developer-reported checks: frontend lint and build passed, two helper tests passed, and 26 manual functional checks passed. Full password reset completion and cross-account isolation still require end-to-end verification. No public deployment is claimed.
+
+## Vercel hosting
+
+Use the Vite framework preset and configure `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_KEY` using the project's **publishable** key (never the service role).
+In Supabase Auth URL Configuration, set the site URL to the production domain and
+allow the exact production root and `/reset-password` URL for email confirmation and
+password recovery. The dedicated recovery screen updates the authenticated user's
+password and signs the session out. Verify email delivery and recovery end to end.
+
+The restored database's opportunity tables may be empty until the companion ingestion
+service is configured. The dashboard does not fabricate job or scholarship listings.

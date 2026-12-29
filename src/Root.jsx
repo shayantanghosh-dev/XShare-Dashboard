@@ -1,4 +1,5 @@
 import { useAuth } from './auth/useAuth.js'
+import { PasswordRecovery } from './auth/PasswordRecovery.jsx'
 import { AuthScreen } from './auth/AuthScreen.jsx'
 import App from './App.jsx'
 
@@ -8,7 +9,7 @@ import App from './App.jsx'
  * behind the login wall by design.
  */
 export default function Root() {
-  const { session, loading } = useAuth()
+  const { session, loading, recovering } = useAuth()
 
   if (loading) {
     return (
@@ -18,6 +19,8 @@ export default function Root() {
       </div>
     )
   }
+
+  if (recovering) return <PasswordRecovery />
 
   return session ? <App /> : <AuthScreen />
 }
