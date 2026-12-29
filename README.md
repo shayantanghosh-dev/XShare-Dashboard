@@ -1,4 +1,15 @@
-# XShare Dashboard
+<h1 align="center">XShare Dashboard</h1>
+<p align="center"><b>A career opportunity workspace · Search, save, analyze and prepare</b></p>
+<p align="center"><a href="https://xshare-dashboard.vercel.app/"><img src="https://img.shields.io/badge/Live_Interface-2563EB?style=flat-square&logo=vercel&logoColor=white" alt="Live interface"/></a> · React · Vite · Supabase</p>
+
+![Live XShare authentication entry](docs/screenshots/login.jpg)
+
+## Overview
+
+Built during my Software Development Internship at XShare (Jan–Apr 2026), the dashboard brings opportunities from multiple external sources together in one searchable web application. It separates the Python ingestion service from the client so users can browse the already synchronized database without directly invoking scraping.
+
+**[Open the hosted interface](https://xshare-dashboard.vercel.app/)**. The sign-in page was visually verified on 29 December 2026. Authenticated browsing, database contents, account isolation and email recovery require a configured test account and further end-to-end verification.
+
 
 React/Vite career opportunity dashboard backed by Supabase PostgreSQL and Auth. Browse, filter and bookmark jobs, internships, hackathons and scholarships; view analytics, manage profiles, build PDF resumes and evaluate resumes with a rule-based ATS checker. CSV exports open in Excel; native XLSX export was removed to eliminate the vulnerable npm `xlsx` package.
 
@@ -35,6 +46,15 @@ For a NEW isolated Supabase demo project, run `db/opportunities.sql`, `db/migrat
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  E["External sources"] --> P["Python ingestion service"]
+  P --> D[("Supabase PostgreSQL")]
+  D --> W["React / Vite dashboard"]
+  A["Supabase Auth + RLS"] --> D
+  W --> B["Browser-based resume extraction and ATS heuristic"]
+```
+
 External sources → Python connectors → Supabase → React dashboard. The frontend does not require the scheduler HTTP service to browse existing records. ATS scoring is heuristic, not a trained ML model. Resume text extraction happens in the browser; saved resumes and ATS reports are stored in Supabase under user-scoped RLS.
 
 ## Project structure
@@ -56,7 +76,7 @@ Backend companion: [XShare Scraper](https://github.com/shayantanghosh-dev/xshare
 
 ### Release status
 
-Developer-reported checks: frontend lint and build passed, two helper tests passed, and 26 manual functional checks passed. Full password reset completion and cross-account isolation still require end-to-end verification. No public deployment is claimed.
+Developer-reported checks: frontend lint and build passed, two helper tests passed, and 26 manual functional checks passed. Full password reset completion and cross-account isolation still require end-to-end verification. The Vercel public authentication entry is live; no claim is made that every authenticated feature or current listing source has been verified.
 
 ## Vercel hosting
 
@@ -69,3 +89,7 @@ password and signs the session out. Verify email delivery and recovery end to en
 
 The restored database's opportunity tables may be empty until the companion ingestion
 service is configured. The dashboard does not fabricate job or scholarship listings.
+
+---
+
+<p align="center"><sub>Built by <a href="https://github.com/shayantanghosh-dev">Shayantan Ghosh</a> · XShare internship engineering project</sub></p>
