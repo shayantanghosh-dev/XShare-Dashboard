@@ -4,8 +4,8 @@ Audit scope: 30 December 2026. This is an engineering portfolio release with syn
 
 | Control | Evidence and remaining work |
 |---|---|
-| Authentication | Supabase Auth registration/login/recovery; signup and reset enforce consistent 12-character minimum and bounded password bytes. |
-| Authorization | User-scoped RLS SQL and authenticated read-only opportunity tables; synthetic state is separate. Verify deployed policies with two disposable accounts. |
+| Authentication | Supabase Auth registration/login/recovery; signup and reset enforce consistent 12-character minimum and bounded password bytes. The Supabase advisor reported leaked-password screening disabled; the feature requires Pro or above and was not enabled on the free plan. |
+| Authorization | User-scoped RLS SQL and authenticated read-only opportunity tables; synthetic state is separate. Read-only live schema inspection confirmed RLS enabled on all eight public application tables; verify deployed policies with two disposable accounts. |
 | Input validation | URL and CSV safety checks; bounded email/name/password, resume text/file/page and job-description input. |
 | Database transactions | PostgreSQL statement atomicity through Supabase; no multi-request ACID guarantee. Cross-record writes require transactional RPC if added. |
 | API rate limiting | Supabase provider-managed auth/API quotas; no custom backend gateway. Verify project-specific limits before real user traffic. |
@@ -23,7 +23,7 @@ Audit scope: 30 December 2026. This is an engineering portfolio release with syn
 | Backup and recovery | Supabase data backup capability depends on plan; export authorized data and test restore in a separate project. Sample mode intentionally ephemeral. |
 | Rollback strategy | Restore previous Vercel deployment, then revalidate auth redirects and schema compatibility. Do not re-run destructive SQL. |
 | Code review | PR checklist; independent human review remains outstanding. |
-| Security testing | Tests cover isolated sample state, URL/CSV safeguards, text limits and deterministic data; real two-account RLS test not run. |
+| Security testing | Tests cover isolated sample state, URL/CSV safeguards, text limits and deterministic data; real two-account RLS test not run. The live Supabase advisor reported the leaked-password screening limitation; no live database records or secrets were accessed. |
 
 ## Release and rollback checklist
 
