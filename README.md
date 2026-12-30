@@ -76,6 +76,13 @@ Screenshots captured from the deployed user interface with fictional data.
 
 </details>
 
+<details>
+<summary><b>Ingestion validation and replay audit</b></summary>
+
+![Offline ingestion pipeline showing validated counts and replay results](docs/screenshots/pipeline.jpg)
+
+</details>
+
 ## Architecture
 
 ```mermaid
@@ -144,7 +151,7 @@ Vercel uses the Vite preset and the repository's committed lockfile. Configure t
 
 The CI workflow installs from the lockfile, runs ESLint with zero allowed warnings, tests the demo isolation, CSV quoting, URL checks, ATS score and fixture consistency, checks dependency advisories at high severity, then performs a production build. The sample pipeline's generated report is checked by the scraper CI.
 
-Live browser verification: all four listings, search and saved-item navigation, CSV and PDF downloads, ATS scoring, profile update and fresh-session reset. Latest production audit after compatible dependency updates reported zero vulnerabilities at the time of verification.
+Live browser verification: all four listings, search and saved-item navigation, CSV and PDF downloads, ATS scoring of a built resume and an uploaded synthetic DOCX, profile update and fresh-session reset. Latest npm audit after compatible dependency updates reported zero vulnerabilities at the time of verification.
 
 Known operating boundaries: real account creation, email recovery and cross-account access require disposable-account integration tests; source freshness depends on authorized ingestion. The ATS score is a transparent heuristic, not a trained recruiting model or hiring prediction. PDF rendering and extraction dependencies are lazy-loaded; large optional bundles are a future optimization.
 
