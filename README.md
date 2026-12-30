@@ -1,7 +1,7 @@
 <h1 align="center">XShare Dashboard</h1>
 <p align="center"><b>Career opportunity intelligence · Discover, shortlist, analyze and prepare</b><br/>A unified workspace for jobs, internships, hackathons, scholarships and resume readiness.</p>
 <p align="center">
-  <a href="https://xshare-dashboard.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-2563EB?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo"/></a>
+  <a href="https://xshare-dashboard.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-4F46E5?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo"/></a>
   <a href="https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/workflows/ci.yml"><img src="https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"/></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React"/></a>
   <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite"/></a>
@@ -9,17 +9,16 @@
   <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL"/></a>
   <a href="https://recharts.org/"><img src="https://img.shields.io/badge/Recharts-334155?style=flat-square" alt="Recharts"/></a>
 </p>
-<p align="center"><a href="#try-the-product">Live demo</a> · <a href="#capabilities">Capabilities</a> · <a href="#product-tour">Product tour</a> · <a href="#architecture">Architecture</a> · <a href="#local-development">Setup</a> · <a href="#verification">Verification</a> · <a href="https://github.com/shayantanghosh-dev/xshare-scraper">Scraper</a></p>
 
----
-
-![XShare sample overview](docs/screenshots/overview.jpg)
+[![XShare sample overview](docs/screenshots/overview.jpg)](docs/screenshots/overview.jpg)
 
 ## Overview
 
 XShare addresses a common student workflow: discovering opportunities across fragmented sources, choosing relevant listings, tracking shortlists and preparing application materials. Built originally during my Software Development Internship at XShare (Jan–Apr 2026), the project separates data collection from the user-facing product.
 
 The dashboard reads opportunities from Supabase PostgreSQL with authenticated access, displays actionable filters and analytics, and provides a profile, editable resume builder, downloadable PDF and ATS-style readiness analysis. The companion [Python ingestion service](https://github.com/shayantanghosh-dev/xshare-scraper) handles authorized source integrations, URL deduplication and periodic synchronization.
+
+**[Open the live demo](https://xshare-dashboard.vercel.app/)** · [Screenshots](#product-tour) · [Capabilities](#capabilities) · [Architecture](#architecture) · [Local setup](#local-development) · [Testing](#verification) · [Scraper](https://github.com/shayantanghosh-dev/xshare-scraper)
 
 ## Try the product
 
