@@ -20,7 +20,7 @@ Audit scope: 30 December 2026. This is an engineering portfolio release with syn
 | Performance testing | Lazy PDF extraction/rendering; build passes with optional bundle size warning. Chromium measures local interaction readiness against a 20-second regression budget. No live capacity or sustained load test. |
 | Accessibility | Chromium/axe WCAG A/AA checks cover login, overview and ATS results, with improved contrast, keyboard focus, labels and status feedback. |
 | Mobile responsiveness | Browser regression checks exercise authentication entry, sample overview and ATS score at 320, 390, 768 and 1440 CSS pixels, including document overflow. |
-| Backup and recovery | Supabase data backup capability depends on plan; export authorized data and test restore in a separate project. Sample mode intentionally ephemeral. |
+| Backup and recovery | Disposable PostgreSQL fixture dump/restore checks resume/report data and restored RLS. Actual Supabase backup capability depends on plan; hosted auth/storage and real data recovery are not exercised. Sample mode is intentionally ephemeral. |
 | Rollback strategy | Restore previous Vercel deployment, then revalidate auth redirects and schema compatibility. Do not re-run destructive SQL. |
 | Code review | PR checklist; independent human review remains outstanding. |
 | Security testing | Tests cover isolated sample state, URL/CSV safeguards, text limits and deterministic data; disposable PostgreSQL uses two fixture identities to verify cross-account reads/writes and cross-owner resume references; the hosted ownership policy and FK index are catalog-verified. No live adversarial test. The live Supabase advisor reported the leaked-password screening limitation; no live database records or secrets were accessed. |

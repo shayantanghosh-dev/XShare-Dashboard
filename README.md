@@ -171,3 +171,6 @@ Fresh databases: apply the SQL files in `supabase/migrations/` in order, using d
 [Browser verification](https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/workflows/browser-verification.yml) | [Database verification](https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/workflows/database-verification.yml)
 
 Browser tests use synthetic data only, four viewport widths and WCAG A/AA automated checks; local latency is not hosted load capacity or an accessibility certification.
+
+
+The PostgreSQL CI workflow also rehearses a synthetic dump/restore and checks restored data and RLS isolation; this does not include hosted Supabase Auth or Storage backups.

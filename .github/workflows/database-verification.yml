@@ -29,3 +29,22 @@ jobs:
             done
           done
       - run: psql -v ON_ERROR_STOP=1 -f tests/sql/rls.sql
+      - name: Restore synthetic PostgreSQL data and RLS
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$POSTGRES_CONTAINER" pg_dump -U postgres -d xshare_test --format=custom > /tmp/xshare-ci.dump
+          createdb xshare_restore
+          docker exec -i "$POSTGRES_CONTAINER" pg_restore -U postgres --exit-on-error --dbname=xshare_restore < /tmp/xshare-ci.dump
+          test "$(psql -d xshare_restore -Atc 'SELECT count(*) FROM public.resumes')" = 2
+          test "$(psql -d xshare_restore -Atc 'SELECT count(*) FROM public.ats_reports')" = 1
+          psql -d xshare_restore -v ON_ERROR_STOP=1 <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+          DO $$ BEGIN
+            IF (SELECT count(*) FROM public.ats_reports) <> 0 THEN
+              RAISE EXCEPTION 'restored RLS permits cross-account report reads';
+            END IF;
+          END $$;
+          RESET ROLE;
+          SQL
