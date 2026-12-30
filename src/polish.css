@@ -100,3 +100,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pipeline-view .pipeline-table-wrap.table-wrap th:nth-child(n) {width:auto;white-space:normal;overflow-wrap:normal;}
 .pipeline-view .pipeline-table-wrap.table-wrap th:first-child {width:19%;}
 .pipeline-view .table-wrap th,.pipeline-view .table-wrap td {padding:12px 10px;}
+
+/* Small-screen controls and visible keyboard focus. */
+:where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}.sidebar :focus-visible{outline-color:#a5b4fc}.auth-card,.main,.page-header,.sample-banner,.resume-toolbar{min-width:0}.sample-banner{flex-wrap:wrap}.sample-banner span{min-width:0;flex-basis:180px;overflow-wrap:anywhere}.auth-eye{min-width:44px;min-height:44px}@media(max-width:480px){.nav-btn{min-height:44px}.page-header{flex-wrap:wrap}.sample-banner button{min-height:44px}.auth-btn-primary,.auth-link,.ats-mode-tab{min-height:44px}.resume-toolbar{flex-wrap:wrap}.resume-title-input{min-width:0;max-width:100%}.feature-field input,.feature-field textarea{min-width:0;max-width:100%}.table-wrap{max-width:100%;overflow-x:auto}}
