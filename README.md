@@ -160,3 +160,14 @@ Known operating boundaries: real account creation, email recovery and cross-acco
 ---
 
 <p align="center"><sub>Built by <a href="https://github.com/shayantanghosh-dev">Shayantan Ghosh</a> · XShare internship engineering project</sub></p>
+
+
+## Release verification
+
+[Release readiness and limitations](docs/RELEASE_READINESS.md)
+
+Fresh databases: apply the SQL files in `supabase/migrations/` in order, using disposable PostgreSQL/Supabase for rehearsal. Existing hosted project: the first three files are a baseline of an existing schema and are intentionally not blindly replayed; compare the live schema and migration history before any migration-ledger reconciliation. The live ATS ownership and index migration is recorded as `20261230121146_ats_resume_ownership_and_index`; policy and index were verified after deployment. The earlier provider-specific event-trigger restriction remains recorded in the hosted history. Do not run a blanket `supabase db push` against the existing hosted project before reconciling its legacy baseline.
+
+[Browser verification](https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/workflows/browser-verification.yml) | [Database verification](https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/workflows/database-verification.yml)
+
+Browser tests use synthetic data only, four viewport widths and WCAG A/AA automated checks; local latency is not hosted load capacity or an accessibility certification.
