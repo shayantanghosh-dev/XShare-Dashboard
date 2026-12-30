@@ -3,6 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, CartesianGrid,
 } from "recharts";
+import { formatPostedAt, normalizeWorkMode, countWorkModes } from "./lib/opportunityFormatting.js";
 import { downloadCsv } from "./lib/exportCsv.js";
 import { safeUrl } from "./lib/safeUrl.js";
 import {
@@ -252,11 +253,8 @@ function normalizeJob(j) {
   // Fall back to deriving from is_remote / work_type for rows scraped before the upgrade
   const rawWorkMode = normalizeJobString(pickFirst(j, "work_mode", "workMode"));
   const rawWorkType = normalizeJobString(pickFirst(j, "work_type", "workType", "workplace_type", "workplaceType"));
-  const workMode = rawWorkMode || (
-    Boolean(rawIsRemote) || /remote/i.test(rawWorkType) ? "Remote" :
-    /hybrid/i.test(rawWorkType) ? "Hybrid" : "On-site"
-  );
-  const isRemote = workMode === "Remote" || workMode === "Hybrid";
+  const workMode = normalizeWorkMode(rawWorkMode, rawWorkType, rawIsRemote);
+  const isRemote = workMode === "Remote";
 
   // matched_roles is a text[] column from Supabase; normalise to a clean array
   const rawRoles = j.matched_roles;
@@ -657,12 +655,12 @@ function ApplyTypeBadge({ applyType }) {
 
 function JobDaysLeft({ daysLeft, postedAt }) {
   if (!daysLeft || daysLeft === "Unknown") {
-    return <div style={{ fontSize:11, color:"var(--text3)" }}>{postedAt || "—"}</div>;
+    return <div style={{ fontSize:11, color:"var(--text3)" }}>{formatPostedAt(postedAt)}</div>;
   }
   const closed = daysLeft === "Likely closed";
   return (
     <div>
-      <div style={{ fontSize:11, color:"var(--text3)", marginBottom:3 }}>{postedAt || "—"}</div>
+      <div style={{ fontSize:11, color:"var(--text3)", marginBottom:3 }}>{formatPostedAt(postedAt)}</div>
       <span className={`deadline ${closed ? "deadline-expired" : "deadline-normal"}`}>{daysLeft}</span>
     </div>
   );
@@ -1159,11 +1157,7 @@ function AnalyticsView({ hackathons, internships, scholarships, jobs }) {
   const jobSourcePie = Object.entries(
     jobs.reduce((acc,j) => { acc[j.source]=(acc[j.source]||0)+1; return acc; }, {})
   ).map(([name,value])=>({name:JOB_SOURCE[name]?.label||name, value}));
-  const jobWorkPie = [
-    { name:"Remote",  value: jobs.filter(j=>j.is_remote).length },
-    { name:"Hybrid",  value: jobs.filter(j=>(j.work_type||"").toLowerCase()==="hybrid").length },
-    { name:"On-site", value: jobs.filter(j=>!j.is_remote&&(j.work_type||"").toLowerCase()!=="hybrid").length },
-  ];
+  const jobWorkPie = countWorkModes(jobs);
 
   return (
     <>
@@ -1358,11 +1352,11 @@ function AnalyticsView({ hackathons, internships, scholarships, jobs }) {
 /* ─── SAVED VIEW ────────────────────────────────────────────── */
 
 function SavedView({ hackathons, internships, scholarships, jobs, saved, toggleSaved }) {
-  const [tab, setTab] = useState("hackathons");
   const savedHacks    = hackathons.filter(h => saved.has(savedKey("hackathon", h.id)));
   const savedInterns  = internships.filter(i => saved.has(savedKey("internship", i.id)));
   const savedScholars = scholarships.filter(s => saved.has(savedKey("scholarship", s.id)));
   const savedJobs     = jobs.filter(j => saved.has(savedKey("job", j.id)));
+  const [tab, setTab] = useState(() => savedHacks.length ? "hackathons" : savedInterns.length ? "internships" : savedJobs.length ? "jobs" : savedScholars.length ? "scholarships" : "hackathons");
 
   return (
     <div>
@@ -1398,14 +1392,14 @@ function SavedView({ hackathons, internships, scholarships, jobs, saved, toggleS
       {tab === "jobs" && (
         <div className="table-wrap job-table-wrap">
           {savedJobs.length === 0
-            ? <div className="state-empty"><div className="state-icon">◇</div><p>No saved jobs. Click ☆ to bookmark one.</p></div>
+            ? <div className="state-empty"><div className="state-icon">◇</div><p>No saved jobs. Use the bookmark control to save one.</p></div>
             : <JobTable data={savedJobs} saved={saved} toggleSaved={toggleSaved} />}
         </div>
       )}
       {tab === "scholarships" && (
         <div className="table-wrap scholar-table-wrap">
           {savedScholars.length === 0
-            ? <div className="state-empty"><div className="state-icon">◇</div><p>No saved scholarships. Click ☆ to bookmark one.</p></div>
+            ? <div className="state-empty"><div className="state-icon">◇</div><p>No saved scholarships. Use the bookmark control to save one.</p></div>
             : <ScholarshipTable data={savedScholars} saved={saved} toggleSaved={toggleSaved} />}
         </div>
       )}

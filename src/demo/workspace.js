@@ -15,7 +15,8 @@ export function sampleOpportunities(now = new Date()) {
       // No application URLs in sample mode: these are fictional records.
       return { ...row, id: `sample-${table}-${i+1}`, created_at: date, scraped_at: date,
         ...(table === 'scholarships' ? { last_date: deadline } : {}),
-        ...(table === 'jobs' ? { posted_at: date } : {}) }
+        ...(table === 'jobs' ? { posted_at: date } : {}),
+        ...(['hackathons', 'internships'].includes(table) ? { dates: `Apply by ${new Date(now.getTime() + Number.parseInt(row.daysLeft, 10) * 86400000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` } : {}) }
     }),
   ]))
 }

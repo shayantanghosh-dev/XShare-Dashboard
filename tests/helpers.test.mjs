@@ -16,3 +16,16 @@ test('URL rejects embedded credentials and malformed strings', () => {
  assert.equal(safeUrl('https://example.com/a\nb'),undefined)
  assert.equal(safeUrl(null),undefined)
 });
+import { formatPostedAt, normalizeWorkMode, countWorkModes } from '../src/lib/opportunityFormatting.js';
+test('machine timestamps are readable and relative labels preserved', () => {
+ assert.equal(formatPostedAt('2026-12-30T12:00:00Z'),'30 Dec 2026')
+ assert.equal(formatPostedAt('2 days ago'),'2 days ago')
+ assert.equal(formatPostedAt(null),'—')
+});
+test('work modes are canonical and counted exclusively', () => {
+ assert.equal(normalizeWorkMode('hybrid','',true),'Hybrid')
+ assert.equal(normalizeWorkMode('','hybrid',true),'Hybrid')
+ assert.equal(normalizeWorkMode('','','false'),'On-site')
+ assert.equal(normalizeWorkMode('remote','',false),'Remote')
+ assert.deepEqual(countWorkModes([{work_mode:'Remote'},{work_mode:'Hybrid'},{work_mode:'On-site'}]).map(r=>r.value),[1,1,1])
+});
