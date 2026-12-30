@@ -24,7 +24,7 @@ function Field({ label, hint, children }) {
  * upsert. Pre-fills email / name from the auth user on first visit. Feeds the
  * resume builder (contact + skills) and is otherwise the user's home base.
  */
-export function ProfileView() {
+export function ProfileView({ demoStore }) {
   const { user } = useAuth()
   const [form, setForm] = useState(EMPTY)
   const [skillInput, setSkillInput] = useState('')
@@ -36,7 +36,7 @@ export function ProfileView() {
     let active = true
     async function load() {
       setLoading(true)
-      const { data, error } = await supabase
+      const { data, error } = demoStore ? { data: demoStore.getProfile() } : await supabase
         .from('profiles').select('*').eq('id', user.id).maybeSingle()
       if (!active) return
       if (error) console.error('profile load error:', error)
@@ -44,7 +44,7 @@ export function ProfileView() {
         setForm({
           full_name: data.full_name || '',
           headline: data.headline || '',
-          email: data.email || user.email || '',
+          email: data.email || user?.email || '',
           phone: data.phone || '',
           location: data.location || '',
           links: { github: '', linkedin: '', portfolio: '', ...(data.links || {}) },
@@ -55,15 +55,15 @@ export function ProfileView() {
       } else {
         setForm(f => ({
           ...f,
-          email: user.email || '',
-          full_name: user.user_metadata?.full_name || '',
+          email: user?.email || '',
+          full_name: user?.user_metadata?.full_name || '',
         }))
       }
       setLoading(false)
     }
     load()
     return () => { active = false }
-  }, [user])
+  }, [user, demoStore])
 
   const set = (field, value) => { setForm(f => ({ ...f, [field]: value })); setStatus('') }
   const setLink = (key, value) => { setForm(f => ({ ...f, links: { ...f.links, [key]: value } })); setStatus('') }
@@ -94,7 +94,9 @@ export function ProfileView() {
 
   async function save() {
     setSaving(true); setStatus('')
-    const payload = { id: user.id, ...form, updated_at: new Date().toISOString() }
+    const payload = { ...form, updated_at: new Date().toISOString() }
+    if (demoStore) { demoStore.saveProfile(payload); setSaving(false); setStatus('saved'); return }
+    payload.id = user.id
     const { error } = await supabase.from('profiles').upsert(payload, { onConflict: 'id' })
     setSaving(false)
     setStatus(error ? 'error' : 'saved')

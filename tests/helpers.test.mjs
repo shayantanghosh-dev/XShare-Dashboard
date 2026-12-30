@@ -10,3 +10,9 @@ test('URL protocol allowlist', () => {
  assert.equal(safeUrl('javascript:alert(1)'),undefined);
  assert.equal(safeUrl('https://example.com'),'https://example.com/');
 });
+test('URL rejects embedded credentials and malformed strings', () => {
+ assert.equal(safeUrl('https://user:pass@example.com'),undefined)
+ assert.equal(safeUrl('https://example.com:99999'),undefined)
+ assert.equal(safeUrl('https://example.com/a\nb'),undefined)
+ assert.equal(safeUrl(null),undefined)
+});

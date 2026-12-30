@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, CartesianGrid,
@@ -14,6 +14,8 @@ import { supabase } from "./supabase.js";
 import "./App.css";
 import { useAuth } from "./auth/useAuth.js";
 import { useSavedItems, savedKey } from "./lib/useSavedItems.js";
+import { createDemoWorkspace, sampleOpportunities } from "./demo/workspace.js";
+import { PipelineView } from "./demo/PipelineView.jsx";
 import { ProfileView } from "./features/profile/ProfileView.jsx";
 
 // Heavy views (pdf.js, @react-pdf) are code-split so they don't bloat initial load.
@@ -469,7 +471,7 @@ function HackathonTable({ data, saved, toggleSaved }) {
                   )}
                   <div className="hack-meta-row">
                     <SourceChip source={h.source} cfg={HACK_SOURCE} />
-                    {h.url && <a href={safeUrl(h.url)} target="_blank" rel="noreferrer" className="hack-link">View ↗</a>}
+                    {safeUrl(h.url) && <a href={safeUrl(h.url)} target="_blank" rel="noreferrer" className="hack-link">View ↗</a>}
                   </div>
                 </div>
               </div>
@@ -488,7 +490,7 @@ function HackathonTable({ data, saved, toggleSaved }) {
               </div>
             </td>
             <td>
-              <button className={`save-btn${saved.has(savedKey("hackathon", h.id)) ? " saved" : ""}`} onClick={() => toggleSaved("hackathon", h.id)}>
+              <button className={`save-btn${saved.has(savedKey("hackathon", h.id)) ? " saved" : ""}`} aria-label={saved.has(savedKey("hackathon", h.id)) ? "Remove bookmark" : "Save opportunity"} aria-pressed={saved.has(savedKey("hackathon", h.id))} onClick={() => toggleSaved("hackathon", h.id)}>
                 <Bookmark size={15} fill={saved.has(savedKey("hackathon", h.id)) ? "currentColor" : "none"} />
               </button>
             </td>
@@ -522,7 +524,7 @@ function InternshipTable({ data, saved, toggleSaved }) {
                   {item.duration && <div className="intern-sub intern-duration"><Clock size={11} /> {item.duration}</div>}
                   <div className="intern-meta-row">
                     <SourceChip source={item.source} cfg={INTERN_SOURCE} />
-                    {item.url && <a href={safeUrl(item.url)} target="_blank" rel="noreferrer" className="hack-link">Apply ↗</a>}
+                    {safeUrl(item.url) && <a href={safeUrl(item.url)} target="_blank" rel="noreferrer" className="hack-link">Apply ↗</a>}
                   </div>
                 </div>
               </div>
@@ -550,7 +552,7 @@ function InternshipTable({ data, saved, toggleSaved }) {
               </div>
             </td>
             <td>
-              <button className={`save-btn${saved.has(savedKey("internship", item.id)) ? " saved" : ""}`} onClick={() => toggleSaved("internship", item.id)}>
+              <button className={`save-btn${saved.has(savedKey("internship", item.id)) ? " saved" : ""}`} aria-label={saved.has(savedKey("internship", item.id)) ? "Remove bookmark" : "Save opportunity"} aria-pressed={saved.has(savedKey("internship", item.id))} onClick={() => toggleSaved("internship", item.id)}>
                 <Bookmark size={15} fill={saved.has(savedKey("internship", item.id)) ? "currentColor" : "none"} />
               </button>
             </td>
@@ -586,7 +588,7 @@ function ScholarshipTable({ data, saved, toggleSaved }) {
                   )}
                   <div className="hack-meta-row">
                     <ScholarModeBadge mode={s.mode} />
-                    {s.detail_url && (
+                    {safeUrl(s.detail_url) && (
                       <a href={safeUrl(s.detail_url)} target="_blank" rel="noreferrer" className="hack-link">Apply ↗</a>
                     )}
                   </div>
@@ -612,7 +614,7 @@ function ScholarshipTable({ data, saved, toggleSaved }) {
             {/* FIX 1: pass mode so Upcoming shows "Tentative" not "Expired" */}
             <td><ScholarDeadlineCell lastDate={s.last_date} mode={s.mode} /></td>
             <td>
-              <button className={`save-btn${saved.has(savedKey("scholarship", s.id)) ? " saved" : ""}`} onClick={() => toggleSaved("scholarship", s.id)}>
+              <button className={`save-btn${saved.has(savedKey("scholarship", s.id)) ? " saved" : ""}`} aria-label={saved.has(savedKey("scholarship", s.id)) ? "Remove bookmark" : "Save opportunity"} aria-pressed={saved.has(savedKey("scholarship", s.id))} onClick={() => toggleSaved("scholarship", s.id)}>
                 <Bookmark size={15} fill={saved.has(savedKey("scholarship", s.id)) ? "currentColor" : "none"} />
               </button>
             </td>
@@ -782,7 +784,7 @@ function JobTable({ data, saved, toggleSaved }) {
 
             {/* ── Col 7: Save ── */}
             <td>
-              <button className={`save-btn${saved.has(savedKey("job", job.id)) ? " saved" : ""}`} onClick={() => toggleSaved("job", job.id)}>
+              <button className={`save-btn${saved.has(savedKey("job", job.id)) ? " saved" : ""}`} aria-label={saved.has(savedKey("job", job.id)) ? "Remove bookmark" : "Save opportunity"} aria-pressed={saved.has(savedKey("job", job.id))} onClick={() => toggleSaved("job", job.id)}>
                 <Bookmark size={15} fill={saved.has(savedKey("job", job.id)) ? "currentColor" : "none"} />
               </button>
             </td>
@@ -982,7 +984,7 @@ function DashboardView({ hackathons, internships, scholarships, jobs, saved, set
   return (
     <>
       {/* Stats */}
-      <div className="stats-grid stats-grid-6" style={{ gridTemplateColumns:"repeat(6,1fr)" }}>
+      <div className="stats-grid stats-grid-6" >
         {[
           { Icon: Trophy,        value:totalH,  label:"Hackathons",   sub:`${liveH} active`,   color:"#2563eb" },
           { Icon: Briefcase,     value:totalI,  label:"Internships",  sub:`${remoteI} remote`, color:"#059669" },
@@ -1413,20 +1415,22 @@ function SavedView({ hackathons, internships, scholarships, jobs, saved, toggleS
 
 /* ─── ROOT APP ──────────────────────────────────────────────── */
 
-export default function App() {
+export default function App({ demo = false, onExitDemo }) {
+  const [sample] = useState(() => demo ? sampleOpportunities() : null);
+  const [demoStore] = useState(() => demo ? createDemoWorkspace() : null);
 
-  const [hackathons,   setHackathons]   = useState([]);
-  const [internships,  setInternships]  = useState([]);
-  const [scholarships, setScholarships] = useState([]);
-  const [jobs,         setJobs]         = useState([]);
+  const [hackathons,   setHackathons]   = useState(() => sample?.hackathons || []);
+  const [internships,  setInternships]  = useState(() => sample?.internships || []);
+  const [scholarships, setScholarships] = useState(() => sample?.scholarships || []);
+  const [jobs,         setJobs]         = useState(() => (sample?.jobs || []).map(normalizeJob));
   const [fetchError, setFetchError] = useState("");
-  const [loading,      setLoading]      = useState(false);
+  const [loading,      setLoading]      = useState(!demo);
   const [view,         setView]         = useState("dashboard");
-  const [lastSync,     setLastSync]     = useState("—");
+  const [lastSync,     setLastSync]     = useState(demo ? "Sample" : "—");
 
   const { user, signOut } = useAuth();
-  const { saved, toggleSaved, ready: savedReady, importLegacy } = useSavedItems(user);
-  const accountInitial = (user?.email || "?").trim().charAt(0).toUpperCase() || "?";
+  const { saved, toggleSaved, ready: savedReady, importLegacy } = useSavedItems(user, demo);
+  const accountInitial = (demo ? "S" : user?.email || "?").trim().charAt(0).toUpperCase() || "?";
 
   /* ── Hackathon filters ── */
   const [hackSearch,  setHackSearch]  = useState("");
@@ -1455,12 +1459,11 @@ export default function App() {
   const [jobEmpType,     setJobEmpType]     = useState("all");
   const [jobSort,        setJobSort]        = useState("newest");
 
-  useEffect(() => { fetchData(); }, []);
 
   // One-time migration of legacy localStorage bookmarks → typed saved_items.
   const migratedRef = useRef(false);
   useEffect(() => {
-    if (!savedReady || migratedRef.current) return;
+    if (demo || !savedReady || migratedRef.current) return;
     let raw;
     try { raw = localStorage.getItem("xshare_saved"); } catch { raw = null; }
     if (!raw) { migratedRef.current = true; return; }
@@ -1477,9 +1480,14 @@ export default function App() {
       for (const it of arr)
         if (ids.has(it.id)) pairs.push([type, it.id]);
     if (pairs.length) importLegacy(pairs);
-  }, [savedReady, hackathons, internships, jobs, scholarships, importLegacy]);
+  }, [demo, savedReady, hackathons, internships, jobs, scholarships, importLegacy]);
 
-  async function fetchData() {
+  const fetchData = useCallback(async () => {
+    if (demo) {
+      setLastSync("Sample");
+      setJobs(sample.jobs.map(normalizeJob));
+      return;
+    }
     setLoading(true);
     setFetchError("");
     try {
@@ -1521,7 +1529,13 @@ export default function App() {
     } catch {
       setFetchError("Could not refresh opportunities. Check your connection and database permissions, then retry.");
     } finally { setLoading(false); }
-  }
+  }, [demo, sample]);
+
+  useEffect(() => {
+    if (demo) return;
+    const timer = window.setTimeout(fetchData, 0);
+    return () => window.clearTimeout(timer);
+  }, [demo, fetchData]);
 
   /* ── Filtered hackathons ── */
   const filteredHacks = useMemo(() => {
@@ -1654,7 +1668,7 @@ export default function App() {
         "Recruiter URL":   j.recruiter_url || "",
         "Scraped On":      j.scraped_at ? new Date(j.scraped_at).toLocaleDateString("en-IN") : "",
       }));
-      downloadCsv(rows, `jobs_${new Date().toISOString().slice(0,10)}.csv`);
+      downloadCsv(rows, `${demo ? "SAMPLE_" : ""}jobs_${new Date().toISOString().slice(0,10)}.csv`);
     } else if (view === "internships") {
       const rows = filteredInterns.map(i => ({
         Title:i.title, Company:i.company, Domain:i.domain, Tagline:i.tagline,
@@ -1664,7 +1678,7 @@ export default function App() {
         Source:i.source, URL:i.url,
         "Scraped On":i.created_at?new Date(i.created_at).toLocaleDateString("en-IN"):"",
       }));
-      downloadCsv(rows, `internships_${new Date().toISOString().slice(0,10)}.csv`);
+      downloadCsv(rows, `${demo ? "SAMPLE_" : ""}internships_${new Date().toISOString().slice(0,10)}.csv`);
     } else if (view === "scholarships") {
       const rows = filteredScholars.map(s => ({
         Name:s.name, Provider:s.provider, Eligibility:s.eligibility,
@@ -1672,7 +1686,7 @@ export default function App() {
         Mode:s.mode, "Detail URL":s.detail_url,
         "Scraped On":s.scraped_at?new Date(s.scraped_at).toLocaleDateString("en-IN"):"",
       }));
-      downloadCsv(rows, `scholarships_${new Date().toISOString().slice(0,10)}.csv`);
+      downloadCsv(rows, `${demo ? "SAMPLE_" : ""}scholarships_${new Date().toISOString().slice(0,10)}.csv`);
     } else {
       const rows = filteredHacks.map(h => ({
         Title:h.title, Tagline:h.tagline, Dates:h.dates, "Days Left":h.daysLeft,
@@ -1681,12 +1695,12 @@ export default function App() {
         Source:h.source, URL:h.url,
         "Scraped On":h.created_at?new Date(h.created_at).toLocaleDateString("en-IN"):"",
       }));
-      downloadCsv(rows, `hackathons_${new Date().toISOString().slice(0,10)}.csv`);
+      downloadCsv(rows, `${demo ? "SAMPLE_" : ""}hackathons_${new Date().toISOString().slice(0,10)}.csv`);
     }
   }
 
   const viewTitles = {
-    dashboard:"Overview", analytics:"Analytics",
+    dashboard:"Overview", analytics:"Analytics", pipeline:"Ingestion Pipeline",
     hackathons:"All Hackathons",
     internships:"All Internships", jobs:"All Jobs",
     scholarships:"All Scholarships",
@@ -1694,7 +1708,7 @@ export default function App() {
     profile:"Profile",        resume:"Resume Builder",   ats:"ATS Checker",
   };
   const viewSubs = {
-    dashboard:"Opportunity overview", analytics:"Opportunity trends",
+    dashboard:"Opportunity overview", analytics:"Opportunity trends", pipeline:"Reproducible offline validation report",
     hackathons:   `Showing ${filteredHacks.length} of ${hackathons.length} hackathons.`,
     internships:  `Showing ${filteredInterns.length} of ${internships.length} internships.`,
     jobs:         `Showing ${filteredJobs.length} of ${jobs.length} jobs.`,
@@ -1715,7 +1729,7 @@ export default function App() {
           <div className="sync-line"><span className="sync-dot" />Refreshed · {lastSync}</div>
         </div>
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map(n => (
+          {[...NAV_ITEMS, { id:"pipeline", Icon: CheckCircle2, label:"Pipeline" }].map(n => (
             <button
               key={n.id}
               className={`nav-btn${view===n.id?" active":""}`}
@@ -1731,8 +1745,8 @@ export default function App() {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <button className="account-signout" onClick={signOut} style={{ fontSize:12, color:"var(--text3)", fontFamily:"'Inter',sans-serif", fontWeight:600, background:"none", border:"none", cursor:"pointer", padding:"4px 0" }}>
-            Sign out
+          <button className="account-signout" onClick={demo ? onExitDemo : signOut} style={{ fontSize:12, color:"var(--text3)", fontFamily:"'Inter',sans-serif", fontWeight:600, background:"none", border:"none", cursor:"pointer", padding:"4px 0" }}>
+            {demo ? "Exit sample workspace" : "Sign out"}
           </button>
         </div>
       </aside>
@@ -1740,13 +1754,14 @@ export default function App() {
       {/* ── MAIN ── */}
       <main className="main">
 
+        {demo && <div className="sample-banner" role="status"><strong>Sample workspace</strong><span>Fictional opportunities and simulated source labels. Changes are local to this session; no database writes.</span><button onClick={onExitDemo}>Exit sample</button></div>}
         <div className="page-header">
           <div>
             <h1>{viewTitles[view]}</h1>
             <p>{viewSubs[view]}</p>
           </div>
           <div className="header-actions">
-            {!["profile", "resume", "ats"].includes(view) && (
+            {!["profile", "resume", "ats", "pipeline"].includes(view) && (
               <>
                 <button className="btn btn-ghost" onClick={fetchData} disabled={loading}>
                   {loading ? <><RefreshCw size={14} /> Syncing…</> : <><RefreshCw size={14} /> Refresh</>}
@@ -1757,7 +1772,7 @@ export default function App() {
             <button
               className={`profile-circle-btn${view === "profile" ? " active" : ""}`}
               onClick={() => setView("profile")}
-              title={user?.email}
+              title={demo ? "Sample profile" : user?.email}
               aria-label="Open profile"
             >
               {accountInitial}
@@ -1765,7 +1780,10 @@ export default function App() {
           </div>
         </div>
 
-        {fetchError && <p role="alert">{fetchError}</p>}
+        {fetchError && <p className="sample-banner" role="alert">{fetchError}</p>}
+        {loading && <p role="status">Loading opportunities…</p>}
+        {!demo && !loading && !fetchError && view === "dashboard" && !hackathons.length && !internships.length && !jobs.length && !scholarships.length && <div className="sample-banner">No opportunities have been ingested yet. The pipeline view explains the offline validation workflow.</div>}
+        {view === "pipeline" && <PipelineView />}
         {view==="dashboard" && <DashboardView {...{hackathons, internships, scholarships, jobs, saved, setView}} />}
         {view==="analytics" && <AnalyticsView {...{hackathons, internships, scholarships, jobs}} />}
         {view==="hackathons"   && <HackFilterBar   search={hackSearch}   setSearch={setHackSearch}   modeFilter={hackMode}     setModeFilter={setHackMode}     sourceFilter={hackSource}      setSourceFilter={setHackSource}      sortBy={hackSort}      setSortBy={setHackSort}      count={filteredHacks.length} />}
@@ -1778,9 +1796,9 @@ export default function App() {
         {view==="jobs"         && <div className="table-wrap job-table-wrap"><JobTable data={filteredJobs} saved={saved} toggleSaved={toggleSaved} /></div>}
         {view==="scholarships" && <div className="table-wrap scholar-table-wrap"><ScholarshipTable data={filteredScholars} saved={saved} toggleSaved={toggleSaved} /></div>}
         {view==="saved"        && <SavedView        hackathons={hackathons} internships={internships} scholarships={scholarships} jobs={jobs} saved={saved} toggleSaved={toggleSaved} />}
-        {view==="profile"      && <ProfileView />}
-        {view==="resume"       && <Suspense fallback={<div className="feature-loading">Loading…</div>}><ResumeBuilderView /></Suspense>}
-        {view==="ats"          && <Suspense fallback={<div className="feature-loading">Loading…</div>}><AtsCheckerView /></Suspense>}
+        {view==="profile"      && <ProfileView demoStore={demoStore} />}
+        {view==="resume"       && <Suspense fallback={<div className="feature-loading">Loading…</div>}><ResumeBuilderView demoStore={demoStore} /></Suspense>}
+        {view==="ats"          && <Suspense fallback={<div className="feature-loading">Loading…</div>}><AtsCheckerView demoStore={demoStore} /></Suspense>}
 
       </main>
     </div>

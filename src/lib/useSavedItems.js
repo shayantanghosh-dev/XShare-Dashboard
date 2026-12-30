@@ -13,12 +13,12 @@ export const savedKey = (type, id) => `${type}:${id}`
  *   ready        true once the initial load finishes
  *   importLegacy (pairs) => one-time migration of old localStorage bookmarks
  */
-export function useSavedItems(user) {
+export function useSavedItems(user, demo = false) {
   const [saved, setSaved] = useState(() => new Set())
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(demo)
 
   useEffect(() => {
-    if (!user) return
+    if (demo || !user) return
     let active = true
     async function load() {
       const { data, error } = await supabase
@@ -30,10 +30,10 @@ export function useSavedItems(user) {
     }
     load()
     return () => { active = false }
-  }, [user])
+  }, [user, demo])
 
   const toggleSaved = useCallback(async (type, id) => {
-    if (!user) return
+    if (!user && !demo) return
     const key = savedKey(type, id)
     const had = saved.has(key)
 
@@ -44,6 +44,7 @@ export function useSavedItems(user) {
       return n
     })
 
+    if (demo) return
     const q = had
       ? supabase.from('saved_items').delete().eq('user_id', user.id).eq('item_type', type).eq('item_id', String(id))
       : supabase.from('saved_items').insert({ user_id: user.id, item_type: type, item_id: String(id) })
@@ -58,10 +59,10 @@ export function useSavedItems(user) {
         return n
       })
     }
-  }, [saved, user])
+  }, [saved, user, demo])
 
   const importLegacy = useCallback(async (pairs) => {
-    if (!user || !pairs.length) return
+    if (demo || !user || !pairs.length) return
     const rows = pairs.map(([type, id]) => ({ user_id: user.id, item_type: type, item_id: String(id) }))
     const { error } = await supabase.from('saved_items')
       .upsert(rows, { onConflict: 'user_id,item_type,item_id', ignoreDuplicates: true })
@@ -71,7 +72,7 @@ export function useSavedItems(user) {
       for (const [t, i] of pairs) n.add(savedKey(t, i))
       return n
     })
-  }, [user])
+  }, [user, demo])
 
   return { saved, toggleSaved, ready, importLegacy }
 }

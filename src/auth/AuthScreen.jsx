@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { supabase } from '../supabase.js'
 
-export function AuthScreen() {
+export function AuthScreen({ onDemo }) {
+  const [showPassword, setShowPassword] = useState(false)
   const [mode, setMode] = useState('login') // 'login' | 'register' | 'forgot'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -15,6 +17,8 @@ export function AuthScreen() {
 
   function go(nextMode) {
     setMode(nextMode)
+    setPassword('')
+    setShowPassword(false)
     setError('')
     setNotice('')
   }
@@ -73,8 +77,8 @@ export function AuthScreen() {
 
         <h1 className="auth-subhead">{isForgot ? 'Reset your password' : isRegister ? 'Create your account' : 'Welcome back'}</h1>
 
-        {error && <div className="auth-error">{error}</div>}
-        {notice && <div className="auth-notice">{notice}</div>}
+        {error && <div className="auth-error" role="alert">{error}</div>}
+        {notice && <div className="auth-notice" role="status">{notice}</div>}
 
         <form className="auth-form" onSubmit={handleEmailSubmit}>
           {isRegister && (
@@ -98,12 +102,12 @@ export function AuthScreen() {
           {!isForgot && (
             <label className="auth-field">
               <span className="auth-label">Password</span>
-              <input
-                className="auth-input" type="password" required minLength={isRegister ? 8 : undefined} value={password}
+              <span className="auth-password-wrap"><input
+                className="auth-input" type={showPassword ? "text" : "password"} required minLength={isRegister ? 8 : undefined} value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete={isRegister ? 'new-password' : 'current-password'}
-              />
+              /><button type="button" className="auth-eye" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>
             </label>
           )}
 
@@ -122,6 +126,7 @@ export function AuthScreen() {
             <button type="button" className="auth-link" onClick={() => go('login')} disabled={busy}>← Back to sign in</button>
           )}
         </div>
+        <div className="auth-demo"><button type="button" className="auth-demo-button" disabled={busy} onClick={onDemo}>Explore sample workspace</button><p>No account required. Fictional listings, editable sample resume and local-only changes.</p></div>
       </div>
     </div>
   )

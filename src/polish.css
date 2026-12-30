@@ -74,3 +74,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .auth-card .auth-link { padding:8px 4px; font-weight:600; }
 @media(max-width:900px){ .charts-row.overview-activity-grid {grid-template-columns:minmax(0,1fr);} }
 @media(max-width:480px){ .overview-activity-grid .activity-card {padding:14px;} .activity-item {gap:8px;} .activity-link {padding:6px 8px;} }
+
+/* Portfolio guest workspace and accessible account controls. */
+.auth-password-wrap {position:relative;display:block;}
+.auth-password-wrap .auth-input {width:100%;padding-right:45px;}
+.auth-eye {position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--text3);display:grid;place-items:center;width:38px;height:38px;cursor:pointer;border-radius:8px;}
+.auth-demo {border-top:1px solid var(--border);padding-top:16px;margin-top:12px;text-align:center;}
+.auth-demo-button {width:100%;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--accent);font:inherit;font-weight:650;padding:12px;cursor:pointer;}
+.auth-demo-button:hover {background:#eff6ff;}
+.auth-demo p {font-size:12px;line-height:1.5;color:var(--text3);margin:8px 0 0;}
+.sample-banner {display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;color:#1e40af;padding:13px 16px;margin-bottom:18px;font-size:13px;}
+.sample-banner span {flex:1;min-width:180px;}
+.sample-banner button {background:transparent;border:0;color:#1e40af;cursor:pointer;font-weight:700;text-decoration:underline;padding:5px;}
+.pipeline-view {display:grid;gap:18px;}
+.pipeline-intro {padding:24px;}
+.pipeline-intro h2 {font-size:19px;margin:0 0 12px;color:var(--text);}
+.pipeline-intro p {font-size:14px;color:var(--text3);line-height:1.65;margin:8px 0 16px;}
+.pipeline-flow {display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.pipeline-flow span {border:1px solid var(--border);background:#eff6ff;color:#1e40af;border-radius:8px;padding:12px;font-weight:600;font-size:13px;flex:1;text-align:center;min-width:110px;}
+.pipeline-category {text-transform:capitalize;font-weight:600;}
+.pipeline-links {display:flex;flex-wrap:wrap;gap:18px;}
+.pipeline-links a {color:var(--accent);font-weight:600;}
+.pipeline-stats {margin:0;}

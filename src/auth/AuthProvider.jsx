@@ -21,9 +21,9 @@ export function AuthProvider({ children }) {
 
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return
-      setSession(data.session)
+      setSession(data?.session ?? null)
       setLoading(false)
-    })
+    }).catch(() => { if (active) setLoading(false) })
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (event === 'PASSWORD_RECOVERY') setRecovering(true)

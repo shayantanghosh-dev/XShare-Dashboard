@@ -121,7 +121,7 @@ function ResumePreview({ data: d }) {
  * right. Resumes are rows in `resumes` (data is JSON). Explicit save; switching
  * resumes flushes unsaved edits first. PDF export uses @react-pdf for real text.
  */
-export function ResumeBuilderView() {
+export function ResumeBuilderView({ demoStore }) {
   const { user } = useAuth()
   const [resumes, setResumes] = useState([])
   const [profile, setProfile] = useState(null)
@@ -141,7 +141,7 @@ export function ResumeBuilderView() {
   useEffect(() => {
     let active = true
     async function init() {
-      const [{ data: list }, { data: prof }] = await Promise.all([
+      const [{ data: list }, { data: prof }] = demoStore ? [{ data: demoStore.listResumes() }, { data: demoStore.getProfile() }] : await Promise.all([
         supabase.from('resumes').select('id,title,updated_at').eq('user_id', user.id).order('updated_at', { ascending: false }),
         supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
       ])
@@ -149,7 +149,7 @@ export function ResumeBuilderView() {
       setProfile(prof || null)
       setResumes(list || [])
       if (list && list.length) {
-        const { data: doc } = await supabase.from('resumes').select('*').eq('id', list[0].id).single()
+        const { data: doc } = demoStore ? { data: demoStore.getResume(list[0].id) } : await supabase.from('resumes').select('*').eq('id', list[0].id).single()
         if (active && doc) {
           setCurrentId(doc.id)
           setTitle(doc.title || 'Untitled Resume')
@@ -160,20 +160,21 @@ export function ResumeBuilderView() {
     }
     init()
     return () => { active = false }
-  }, [user])
+  }, [user, demoStore])
 
   const save = useCallback(async () => {
     if (!currentId) return
     setSaving(true)
-    const { error } = await supabase.from('resumes')
-      .update({ title: title || 'Untitled Resume', data, updated_at: new Date().toISOString() })
+    const payload = { title: title || 'Untitled Resume', data, updated_at: new Date().toISOString() }
+    const { error } = demoStore ? (demoStore.saveResume(currentId, payload), {}) : await supabase.from('resumes')
+      .update(payload)
       .eq('id', currentId)
     setSaving(false)
     if (error) { setStatus('error'); console.error('resume save error:', error); return }
     setDirty(false)
     setStatus('saved')
     setResumes(rs => rs.map(r => (r.id === currentId ? { ...r, title: title || 'Untitled Resume' } : r)))
-  }, [currentId, title, data])
+  }, [currentId, title, data, demoStore])
 
   // ── mutation helpers ──
   const mutate = fn => { setDirty(true); setStatus(''); setData(d => { const c = clone(d); fn(c); return c }) }
@@ -217,7 +218,7 @@ export function ResumeBuilderView() {
   // ── document lifecycle ──
   async function loadDoc(id) {
     setLoadingDoc(true)
-    const { data: doc, error } = await supabase.from('resumes').select('*').eq('id', id).single()
+    const { data: doc, error } = demoStore ? { data: demoStore.getResume(id) } : await supabase.from('resumes').select('*').eq('id', id).single()
     setLoadingDoc(false)
     if (error || !doc) { console.error('resume load error:', error); return }
     setCurrentId(doc.id)
@@ -237,7 +238,7 @@ export function ResumeBuilderView() {
     if (dirty) await save()
     const blank = usingProfile ? fromProfile(profile) : makeBlank()
     const guess = usingProfile && profile?.full_name ? `${profile.full_name.split(' ')[0]}'s Resume` : 'Untitled Resume'
-    const { data: row, error } = await supabase.from('resumes')
+    const { data: row, error } = demoStore ? { data: demoStore.createResume({ title: guess, data: blank }) } : await supabase.from('resumes')
       .insert({ user_id: user.id, title: guess, data: blank })
       .select('id,title,updated_at').single()
     if (error) { setStatus('error'); console.error('resume create error:', error); return }
@@ -253,7 +254,7 @@ export function ResumeBuilderView() {
     if (!currentId) return
     if (!window.confirm('Delete this resume? This cannot be undone.')) return
     const id = currentId
-    const { error } = await supabase.from('resumes').delete().eq('id', id)
+    const { error } = demoStore ? (demoStore.deleteResume(id), {}) : await supabase.from('resumes').delete().eq('id', id)
     if (error) { console.error('resume delete error:', error); return }
     const rest = resumes.filter(r => r.id !== id)
     setResumes(rest)

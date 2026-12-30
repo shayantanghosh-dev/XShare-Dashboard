@@ -31,9 +31,9 @@ function CategoryRow({ cat }) {
  * against a pasted job description. All scoring is local (lib/atsScoring). Each
  * run is saved to `ats_reports` so the user keeps a history.
  */
-export function AtsCheckerView() {
+export function AtsCheckerView({ demoStore }) {
   const { user } = useAuth()
-  const [mode, setMode] = useState('upload') // 'upload' | 'built'
+  const [mode, setMode] = useState(demoStore ? 'built' : 'upload') // 'upload' | 'built'
 
   // upload mode
   const [fileInfo, setFileInfo] = useState(null) // { name, text, words, parseable, kind }
@@ -54,17 +54,18 @@ export function AtsCheckerView() {
   useEffect(() => {
     let active = true
     async function init() {
-      const [{ data: list }, { data: hist }] = await Promise.all([
+      const [{ data: list }, { data: hist }] = demoStore ? [{ data: demoStore.listResumes() }, { data: demoStore.listReports() }] : await Promise.all([
         supabase.from('resumes').select('id,title').eq('user_id', user.id).order('updated_at', { ascending: false }),
         supabase.from('ats_reports').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(12),
       ])
       if (!active) return
       setResumes(list || [])
       setHistory(hist || [])
+      if (demoStore && list?.length) { setSelectedId(list[0].id); setSelectedData(list[0].data) }
     }
     init()
     return () => { active = false }
-  }, [user])
+  }, [user, demoStore])
 
   async function onFile(file) {
     if (!file) return
@@ -87,7 +88,7 @@ export function AtsCheckerView() {
     setSelectedData(null)
     setResult(null)
     if (!id) return
-    const { data: doc, error } = await supabase.from('resumes').select('*').eq('id', id).single()
+    const { data: doc, error } = demoStore ? { data: demoStore.getResume(id) } : await supabase.from('resumes').select('*').eq('id', id).single()
     if (error) { console.error(error); return }
     setSelectedData(doc.data)
   }
@@ -108,15 +109,15 @@ export function AtsCheckerView() {
     setChecking(false)
 
     // Persist to history (best-effort)
-    const { data: row, error } = await supabase.from('ats_reports').insert({
-      user_id: user.id,
+    const payload = {
       resume_id: mode === 'built' ? selectedId : null,
       source,
       label,
       score: res.score,
       breakdown: res,
       job_description: jd || null,
-    }).select('*').single()
+    }
+    const { data: row, error } = demoStore ? { data: demoStore.saveReport(payload) } : await supabase.from('ats_reports').insert({ ...payload, user_id: user.id }).select('*').single()
     if (error) console.error('ats report save error:', error)
     else setHistory(h => [row, ...h].slice(0, 12))
   }
@@ -129,7 +130,7 @@ export function AtsCheckerView() {
 
   async function deleteHistory(id, e) {
     e.stopPropagation()
-    const { error } = await supabase.from('ats_reports').delete().eq('id', id)
+    const { error } = demoStore ? (demoStore.deleteReport(id), {}) : await supabase.from('ats_reports').delete().eq('id', id)
     if (error) { console.error(error); return }
     setHistory(h => h.filter(r => r.id !== id))
   }
@@ -161,7 +162,7 @@ export function AtsCheckerView() {
                 <div className={`ats-file-pill${fileInfo.parseable ? '' : ' warn'}`}>
                   <span><Paperclip size={13} /> {fileInfo.name}</span>
                   <span className="ats-file-meta">{fileInfo.words} words · {fileInfo.kind.toUpperCase()}</span>
-                  {!fileInfo.parseable && <span className="ats-file-warn">⚠ Barely any text extracted — likely a scanned/image PDF.</span>}
+                  {!fileInfo.parseable && <span className="ats-file-warn">Barely any text extracted — likely a scanned/image PDF.</span>}
                 </div>
               )}
             </>

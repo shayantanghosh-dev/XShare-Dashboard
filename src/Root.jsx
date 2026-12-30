@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useAuth } from './auth/useAuth.js'
 import { PasswordRecovery } from './auth/PasswordRecovery.jsx'
 import { AuthScreen } from './auth/AuthScreen.jsx'
@@ -10,6 +11,7 @@ import App from './App.jsx'
  */
 export default function Root() {
   const { session, loading, recovering } = useAuth()
+  const [demo, setDemo] = useState(false)
 
   if (loading) {
     return (
@@ -22,5 +24,7 @@ export default function Root() {
 
   if (recovering) return <PasswordRecovery />
 
-  return session ? <App /> : <AuthScreen />
+  if (session) return <App key="account" />
+  if (demo) return <App key="sample" demo onExitDemo={() => setDemo(false)} />
+  return <AuthScreen onDemo={() => setDemo(true)} />
 }
