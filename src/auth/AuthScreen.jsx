@@ -27,6 +27,10 @@ export function AuthScreen({ onDemo }) {
     e.preventDefault()
     setError('')
     setNotice('')
+    if (isRegister && (!name.trim() || password.length < 12 || new TextEncoder().encode(password).length > 72)) {
+      setError('Enter a name and a password of at least 12 characters (maximum 72 UTF-8 bytes).')
+      return
+    }
     setBusy(true)
     try {
       if (isForgot) {
@@ -34,7 +38,7 @@ export function AuthScreen({ onDemo }) {
           redirectTo: new URL("/reset-password", window.location.origin).href,
         })
         if (err) throw err
-        setNotice('Password reset link sent. Check your inbox.')
+        setNotice('If an account exists for that email, a reset link will be sent. Check your inbox.')
       } else if (isRegister) {
         const { data, error: err } = await supabase.auth.signUp({
           email: email.trim(),
@@ -58,7 +62,7 @@ export function AuthScreen({ onDemo }) {
         if (err) throw err
       }
     } catch (err) {
-      setError(err?.message || 'Something went wrong. Please try again.')
+      setError(err?.status === 429 ? 'Too many attempts. Please wait and try again.' : isForgot ? 'Unable to request a reset. Please try again later.' : isRegister ? 'Unable to create an account. Check your details and try again.' : 'Unable to sign in. Check your credentials and try again.')
     } finally {
       setBusy(false)
     }
@@ -85,7 +89,7 @@ export function AuthScreen({ onDemo }) {
             <label className="auth-field">
               <span className="auth-label">Full name</span>
               <input
-                className="auth-input" type="text" required value={name}
+                className="auth-input" type="text" required maxLength={100} value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="Ada Lovelace" autoComplete="name"
               />
@@ -94,7 +98,7 @@ export function AuthScreen({ onDemo }) {
           <label className="auth-field">
             <span className="auth-label">Email</span>
             <input
-              className="auth-input" type="email" required value={email}
+              className="auth-input" type="email" required maxLength={254} value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="you@example.com" autoComplete="email"
             />
@@ -103,7 +107,7 @@ export function AuthScreen({ onDemo }) {
             <label className="auth-field">
               <span className="auth-label">Password</span>
               <span className="auth-password-wrap"><input
-                className="auth-input" type={showPassword ? "text" : "password"} required minLength={isRegister ? 8 : undefined} value={password}
+                className="auth-input" type={showPassword ? "text" : "password"} required minLength={isRegister ? 12 : undefined} maxLength={128} value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete={isRegister ? 'new-password' : 'current-password'}

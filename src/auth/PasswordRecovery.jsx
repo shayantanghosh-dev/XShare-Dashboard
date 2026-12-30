@@ -13,8 +13,8 @@ export function PasswordRecovery() {
   async function submit(event) {
     event.preventDefault()
     setError('')
-    if (password.length < 12 || password !== confirm) {
-      setError('Use at least 12 characters and enter matching passwords.')
+    if (password.length < 12 || new TextEncoder().encode(password).length > 72 || password !== confirm) {
+      setError('Use at least 12 characters (maximum 72 UTF-8 bytes) and enter matching passwords.')
       return
     }
     setBusy(true)
@@ -27,7 +27,7 @@ export function PasswordRecovery() {
       const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' })
       if (signOutError) setError('Password updated. Sign out before continuing.')
     } catch (err) {
-      setError(err.message || 'Unable to update your password.')
+      setError(err?.status === 429 ? 'Too many attempts. Please try again later.' : 'Unable to update your password. Request a new recovery link if needed.')
     } finally {
       setBusy(false)
     }
@@ -58,11 +58,11 @@ export function PasswordRecovery() {
           <form className="auth-form" onSubmit={submit}>
             <label className="auth-field">
               <span className="auth-label">New password</span>
-              <input className="auth-input" type="password" required minLength={12} autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} disabled={busy} />
+              <input className="auth-input" type="password" required minLength={12} maxLength={128} autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} disabled={busy} />
             </label>
             <label className="auth-field">
               <span className="auth-label">Confirm password</span>
-              <input className="auth-input" type="password" required minLength={12} autoComplete="new-password" value={confirm} onChange={event => setConfirm(event.target.value)} disabled={busy} />
+              <input className="auth-input" type="password" required minLength={12} maxLength={128} autoComplete="new-password" value={confirm} onChange={event => setConfirm(event.target.value)} disabled={busy} />
             </label>
             <button className="auth-btn-primary" type="submit" disabled={busy}>{busy ? 'Updating…' : 'Update password'}</button>
           </form>

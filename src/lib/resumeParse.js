@@ -10,6 +10,7 @@
 
 // Null bytes + non-breaking spaces. Built from char codes so the source file
 // contains no literal control characters.
+const MAX_EXTRACTED_CHARS = 250_000
 const JUNK_CHARS = new RegExp('[' + String.fromCharCode(0) + String.fromCharCode(160) + ']', 'g')
 
 async function extractPdf(file) {
@@ -29,6 +30,7 @@ async function extractPdf(file) {
     for (const item of content.items) {
       out += item.str || ''
       out += item.hasEOL ? '\n' : ' '
+      if (out.length > MAX_EXTRACTED_CHARS) throw new Error('Resume text exceeds 250,000 characters.')
     }
     out += '\n'
   }
@@ -66,6 +68,7 @@ export async function extractText(file) {
     throw new Error("Only PDF, DOCX and TXT files are supported.")
   }
 
+  if ((text || '').length > MAX_EXTRACTED_CHARS) throw new Error('Resume text exceeds 250,000 characters.')
   const clean = (text || '')
     .replace(JUNK_CHARS, ' ')           // null bytes + nbsp -> space
     .replace(/[ \t]+/g, ' ')            // collapse runs of spaces/tabs

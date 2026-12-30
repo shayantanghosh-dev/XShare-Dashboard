@@ -29,3 +29,12 @@ test('work modes are canonical and counted exclusively', () => {
  assert.equal(normalizeWorkMode('remote','',false),'Remote')
  assert.deepEqual(countWorkModes([{work_mode:'Remote'},{work_mode:'Hybrid'},{work_mode:'On-site'}]).map(r=>r.value),[1,1,1])
 });
+
+import { extractText } from '../src/lib/resumeParse.js';
+test('resume extraction bounds text and rejects unsupported or oversized files', async () => {
+ const sample = {name:'resume.txt',type:'text/plain',size:100,text:async()=> 'skills '.repeat(45)}
+ assert.equal((await extractText(sample)).parseable,true)
+ await assert.rejects(extractText({...sample,text:async()=> 'x'.repeat(250001)}), /250,000/)
+ await assert.rejects(extractText({...sample,size:10*1024*1024+1}), /10 MB/)
+ await assert.rejects(extractText({...sample,name:'resume.exe',type:'application/octet-stream'}), /Only PDF/)
+})

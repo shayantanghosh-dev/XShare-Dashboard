@@ -49,6 +49,7 @@ export function AtsCheckerView({ demoStore }) {
   const [result, setResult] = useState(null)
   const [resultMeta, setResultMeta] = useState(null) // { source, label }
   const [checking, setChecking] = useState(false)
+  const [historyError, setHistoryError] = useState('')
   const [history, setHistory] = useState([])
 
   useEffect(() => {
@@ -68,15 +69,15 @@ export function AtsCheckerView({ demoStore }) {
   }, [user, demoStore])
 
   async function onFile(file) {
-    if (!file) return
+    if (!file || parsing) return
     setParseError('')
+    setFileInfo(null)
     setParsing(true)
     setResult(null)
     try {
       const info = await extractText(file)
       setFileInfo({ name: file.name, ...info })
     } catch (e) {
-      console.error('parse error:', e)
       setParseError(e?.message || 'Could not read that file.')
       setFileInfo(null)
     }
@@ -96,8 +97,9 @@ export function AtsCheckerView({ demoStore }) {
   const canCheck = mode === 'upload' ? !!fileInfo : !!selectedData
 
   async function runCheck() {
-    if (!canCheck) return
+    if (!canCheck || parsing || checking) return
     setChecking(true)
+    setHistoryError('')
     const source = mode
     const label = mode === 'upload' ? fileInfo.name : (resumes.find(r => r.id === selectedId)?.title || 'Resume')
     const res = mode === 'upload'
@@ -106,7 +108,6 @@ export function AtsCheckerView({ demoStore }) {
 
     setResult(res)
     setResultMeta({ source, label })
-    setChecking(false)
 
     // Persist to history (best-effort)
     const payload = {
@@ -118,8 +119,9 @@ export function AtsCheckerView({ demoStore }) {
       job_description: jd || null,
     }
     const { data: row, error } = demoStore ? { data: demoStore.saveReport(payload) } : await supabase.from('ats_reports').insert({ ...payload, user_id: user.id }).select('*').single()
-    if (error) console.error('ats report save error:', error)
+    if (error) setHistoryError('Your score is available, but the report could not be saved.')
     else setHistory(h => [row, ...h].slice(0, 12))
+    setChecking(false)
   }
 
   function viewHistory(report) {
@@ -152,12 +154,12 @@ export function AtsCheckerView({ demoStore }) {
                 onDragOver={e => e.preventDefault()}
                 onDrop={e => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]) }}
               >
-                <input type="file" accept=".pdf,.docx,.txt,application/pdf,text/plain" hidden onChange={e => onFile(e.target.files?.[0])} />
+                <input className="ats-file-input" type="file" aria-label="Upload a resume" accept=".pdf,.docx,.txt,application/pdf,text/plain" disabled={parsing} onChange={e => { onFile(e.target.files?.[0]); e.target.value = '' }} />
                 <div className="ats-drop-icon"><UploadCloud size={30} strokeWidth={1.5} /></div>
                 <div className="ats-drop-text">{parsing ? 'Reading…' : 'Drop a PDF / DOCX here, or click to browse'}</div>
                 <div className="ats-drop-sub">Best results with a text-based PDF exported by xShare or your editor.</div>
               </label>
-              {parseError && <div className="auth-error" style={{ marginTop: 12 }}>{parseError}</div>}
+              {parseError && <div role="alert" className="auth-error" style={{ marginTop: 12 }}>{parseError}</div>}
               {fileInfo && (
                 <div className={`ats-file-pill${fileInfo.parseable ? '' : ' warn'}`}>
                   <span><Paperclip size={13} /> {fileInfo.name}</span>
@@ -171,7 +173,7 @@ export function AtsCheckerView({ demoStore }) {
               {resumes.length === 0
                 ? <div className="feature-empty-row">No built resumes yet — create one in the Resume Builder.</div>
                 : (
-                  <select className="filter-select ats-built-select" value={selectedId} onChange={e => onPickResume(e.target.value)}>
+                  <select className="filter-select ats-built-select" aria-label="Select a saved resume" value={selectedId} onChange={e => onPickResume(e.target.value)}>
                     <option value="">Select a resume…</option>
                     {resumes.map(r => <option key={r.id} value={r.id}>{r.title || 'Untitled Resume'}</option>)}
                   </select>
@@ -180,15 +182,16 @@ export function AtsCheckerView({ demoStore }) {
           )}
 
           <div className="ats-jd">
-            <div className="feature-label">Target job description <em className="feature-hint">· optional — paste it to score keyword match</em></div>
-            <textarea className="feature-textarea" rows={5} value={jd} onChange={e => setJd(e.target.value)} placeholder="Paste the job description here to see how well your resume matches its keywords." />
+            <label htmlFor="ats-job-description" className="feature-label">Target job description <em className="feature-hint">· optional — paste it to score keyword match</em></label>
+            <textarea id="ats-job-description" maxLength={20000} className="feature-textarea" rows={5} value={jd} onChange={e => setJd(e.target.value)} placeholder="Paste the job description here to see how well your resume matches its keywords." />
           </div>
 
-          <button className="feature-btn-primary ats-run" onClick={runCheck} disabled={!canCheck || checking}>
+          <button className="feature-btn-primary ats-run" onClick={runCheck} disabled={!canCheck || checking || parsing}>
             {checking ? 'Scoring…' : 'Check ATS score'}
           </button>
         </div>
 
+        {historyError && <div className="auth-error" role="status">{historyError}</div>}
         {/* RESULT */}
         {result && (
           <div className="card feature-section ats-result">

@@ -18,7 +18,7 @@ XShare addresses a common student workflow: discovering opportunities across fra
 
 The dashboard reads opportunities from Supabase PostgreSQL with authenticated access, displays actionable filters and analytics, and provides a profile, editable resume builder, downloadable PDF and ATS-style readiness analysis. The companion [Python ingestion service](https://github.com/shayantanghosh-dev/xshare-scraper) handles authorized source integrations, URL deduplication and periodic synchronization.
 
-**[Open the live demo](https://xshare-dashboard.vercel.app/)** · [Screenshots](#product-tour) · [Capabilities](#capabilities) · [Architecture](#architecture) · [Local setup](#local-development) · [Testing](#verification) · [Scraper](https://github.com/shayantanghosh-dev/xshare-scraper)
+**[Open the live demo](https://xshare-dashboard.vercel.app/)** · [Screenshots](#product-tour) · [Features](#capabilities) · [Architecture](#architecture) · [Local setup](#local-development) · [Testing](#verification) · [Deployment](#deployment) · [Release readiness](docs/RELEASE_READINESS.md) · [Scraper](https://github.com/shayantanghosh-dev/xshare-scraper)
 
 ## Try the product
 
@@ -50,35 +50,35 @@ Screenshots captured from the deployed user interface with fictional data.
 
 | Authentication | Opportunity discovery |
 |---|---|
-| ![Sign-in screen](docs/screenshots/login.jpg) | ![Jobs, filters and CSV export](docs/screenshots/jobs.jpg) |
+| [![Sign-in screen](docs/screenshots/login.jpg)](docs/screenshots/login.jpg) | [![Jobs, filters and CSV export](docs/screenshots/jobs.jpg)](docs/screenshots/jobs.jpg) |
 
 <details>
 <summary><b>Registration and account entry</b></summary>
 
-![Registration screen with password visibility control](docs/screenshots/register.jpg)
+[![Registration screen with password visibility control](docs/screenshots/register.jpg)](docs/screenshots/register.jpg)
 
 </details>
 
 <details>
 <summary><b>Analytics and work-mode distribution</b></summary>
 
-![Skills, work-mode distribution and source analysis](docs/screenshots/analytics.jpg)
+[![Skills, work-mode distribution and source analysis](docs/screenshots/analytics.jpg)](docs/screenshots/analytics.jpg)
 
 </details>
 
 <details>
 <summary><b>Resume builder and ATS readiness</b></summary>
 
-![Structured resume editor and live preview](docs/screenshots/resume.jpg)
+[![Structured resume editor and live preview](docs/screenshots/resume.jpg)](docs/screenshots/resume.jpg)
 
-![ATS score and actionable feedback](docs/screenshots/ats.jpg)
+[![ATS score and actionable feedback](docs/screenshots/ats.jpg)](docs/screenshots/ats.jpg)
 
 </details>
 
 <details>
 <summary><b>Ingestion validation and replay audit</b></summary>
 
-![Offline ingestion pipeline showing validated counts and replay results](docs/screenshots/pipeline.jpg)
+[![Offline ingestion pipeline showing validated counts and replay results](docs/screenshots/pipeline.jpg)](docs/screenshots/pipeline.jpg)
 
 </details>
 
@@ -112,15 +112,16 @@ For a **new isolated Supabase project**, review and apply `db/opportunities.sql`
 
 ## Local development
 
-**Requirements:** Node.js 24, npm, Supabase project configuration.
+**Requirements:** Node.js 24 and npm. Supabase configuration is needed for authenticated workflows.
 
 ```bash
+git clone https://github.com/shayantanghosh-dev/XShare-Dashboard.git
+cd XShare-Dashboard
 npm ci
 cp .env.example .env
-npm run dev
 ```
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` to a real project URL and **public anon/publishable** key. Never use the service-role key. For offline development of guest mode only, use `https://example.invalid` and a non-secret placeholder key.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` to a real project URL and **public anon/publishable** key. Never use the service-role key. For offline development of guest mode only, use `https://example.invalid` and a non-secret placeholder key. Then run `npm run dev` and open the URL printed by Vite (normally <http://localhost:5173>).
 
 ```bash
 npm run lint -- --max-warnings=0
@@ -148,9 +149,11 @@ Vercel uses the Vite preset and the repository's committed lockfile. Configure t
 
 ## Verification
 
-The CI workflow installs from the lockfile, runs ESLint with zero allowed warnings, tests the demo isolation, CSV quoting, URL checks, ATS score and fixture consistency, checks dependency advisories at high severity, then performs a production build. The sample pipeline's generated report is checked by the scraper CI.
+The CI workflow installs from the lockfile, runs ESLint with zero allowed warnings, tests the demo isolation, CSV quoting, URL checks, ATS score and fixture consistency, checks dependency advisories at high severity, then performs a production build. Dashboard CI checks the committed [synthetic pipeline report](src/demo/pipeline-report.json); scraper CI generates a downloadable fixture artifact. [CI runs](https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/workflows/ci.yml) · See the [20-control release readiness checklist](docs/RELEASE_READINESS.md) for security, testing, observability, operational limits and recovery procedures.
 
 Live browser verification: all four listings, search and saved-item navigation, CSV and PDF downloads, ATS scoring of a built resume and an uploaded synthetic DOCX, profile update and fresh-session reset. Latest npm audit after compatible dependency updates reported zero vulnerabilities at the time of verification.
+
+Registration and recovery use a consistent minimum password length, safe auth feedback and bounded inputs. The ATS upload control supports keyboard focus and limits extracted text, and report save failures are shown without discarding the calculated score.
 
 Known operating boundaries: real account creation, email recovery and cross-account access require disposable-account integration tests; source freshness depends on authorized ingestion. The ATS score is a transparent heuristic, not a trained recruiting model or hiring prediction. PDF rendering and extraction dependencies are lazy-loaded; large optional bundles are a future optimization.
 
