@@ -1,4 +1,4 @@
-const colorFor = s => (s >= 85 ? '#16a34a' : s >= 70 ? '#2563eb' : s >= 50 ? '#d97706' : '#dc2626')
+const colorFor = s => (s >= 85 ? '#166534' : s >= 70 ? '#2563eb' : s >= 50 ? '#92400e' : '#b91c1c')
 
 /** Circular ATS-score gauge. Shared by the resume builder and ATS checker. */
 export function ScoreRing({ score = 0, size = 132, stroke = 10, sub }) {
