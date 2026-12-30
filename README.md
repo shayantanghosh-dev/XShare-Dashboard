@@ -157,6 +157,11 @@ Registration and recovery use a consistent minimum password length, safe auth fe
 
 Known operating boundaries: real account creation, email recovery and cross-account access require disposable-account integration tests; source freshness depends on authorized ingestion. The ATS score is a transparent heuristic, not a trained recruiting model or hiring prediction. PDF rendering and extraction dependencies are lazy-loaded; large optional bundles are a future optimization.
 
+
+### Live end-to-end verification
+
+The [live E2E workflow](https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/workflows/live-e2e.yml) recorded [72 passing checks and one explicit skip](https://github.com/shayantanghosh-dev/XShare-Dashboard/actions/runs/52749700487). Coverage includes signup/recovery form interaction, password visibility, invalid credentials, all demo workspace views, four category exports/bookmarks, saved items, resume editing and PDF generation, ATS, pipeline, profile, logout and responsive layout at 1440, 768, 390 and 320 px. Email activation and verified-account login/recovery require a controlled test mailbox and were not verified. No live scraper trigger or real data mutation was performed.
+
 ---
 
 <p align="center"><sub>Built by <a href="https://github.com/shayantanghosh-dev">Shayantan Ghosh</a> · XShare internship engineering project</sub></p>
