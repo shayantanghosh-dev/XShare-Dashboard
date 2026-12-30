@@ -97,6 +97,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pipeline-links a {color:var(--accent);font-weight:600;}
 .pipeline-stats {margin:0;}
 .pipeline-view .table-wrap table {min-width:680px;table-layout:fixed;}
-.pipeline-view .table-wrap th:nth-child(n) {width:auto;white-space:normal;overflow-wrap:normal;}
-.pipeline-view .table-wrap th:first-child {width:19%;}
+.pipeline-view .pipeline-table-wrap.table-wrap th:nth-child(n) {width:auto;white-space:normal;overflow-wrap:normal;}
+.pipeline-view .pipeline-table-wrap.table-wrap th:first-child {width:19%;}
 .pipeline-view .table-wrap th,.pipeline-view .table-wrap td {padding:12px 10px;}

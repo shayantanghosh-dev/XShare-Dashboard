@@ -16,7 +16,7 @@ export function PipelineView() {
     <div className="card pipeline-intro">
       <h2>Validation and idempotency</h2>
       <p>Replaying the same input produces {total('replay_inserted')} new records, {total('replay_updated')} updates and {total('replay_removed')} deletions. Existing records are retained.</p>
-      <div className="table-wrap"><table><thead><tr>{['Category', 'Received', 'Inserted', 'Duplicates', 'Rejected', 'Replay inserts', 'Replay updates'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+      <div className="table-wrap pipeline-table-wrap"><table><thead><tr>{['Category', 'Received', 'Inserted', 'Duplicates', 'Rejected', 'Replay inserts', 'Replay updates'].map(h => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>{rows.map(([name, r]) => <tr key={name}><td className="pipeline-category">{name}</td>{['received','inserted','duplicates','rejected','replay_inserted','replay_updated'].map(k => <td key={k}>{r[k]}</td>)}</tr>)}</tbody></table></div>
       <p className="pipeline-links"><a href="https://github.com/shayantanghosh-dev/xshare-scraper" target="_blank" rel="noreferrer">Scraper repository</a><a href="https://github.com/shayantanghosh-dev/xshare-scraper/actions" target="_blank" rel="noreferrer">Pipeline checks</a></p>
     </div>

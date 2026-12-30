@@ -13,6 +13,8 @@
 
 ---
 
+![XShare sample overview](docs/screenshots/overview.jpg)
+
 ## Overview
 
 XShare addresses a common student workflow: discovering opportunities across fragmented sources, choosing relevant listings, tracking shortlists and preparing application materials. Built originally during my Software Development Internship at XShare (Jan–Apr 2026), the project separates data collection from the user-facing product.
@@ -45,12 +47,32 @@ The dashboard reads opportunities from Supabase PostgreSQL with authenticated ac
 
 ## Product tour
 
-![XShare sign-in screen](docs/screenshots/login.jpg)
+Screenshots captured from the deployed user interface with fictional data.
+
+| Authentication | Opportunity discovery |
+|---|---|
+| ![Sign-in screen](docs/screenshots/login.jpg) | ![Jobs, filters and CSV export](docs/screenshots/jobs.jpg) |
 
 <details>
-<summary><b>Explore the system architecture and data pipeline</b></summary>
+<summary><b>Registration and account entry</b></summary>
 
-The public demo and account workspace share the same React discovery, resume and scoring modules. Demo state is constructed in memory, not under an anonymous database account. The pipeline report is generated in the companion repository with `python demo_pipeline.py`.
+![Registration screen with password visibility control](docs/screenshots/register.jpg)
+
+</details>
+
+<details>
+<summary><b>Analytics and work-mode distribution</b></summary>
+
+![Skills, work-mode distribution and source analysis](docs/screenshots/analytics.jpg)
+
+</details>
+
+<details>
+<summary><b>Resume builder and ATS readiness</b></summary>
+
+![Structured resume editor and live preview](docs/screenshots/resume.jpg)
+
+![ATS score and actionable feedback](docs/screenshots/ats.jpg)
 
 </details>
 
@@ -120,7 +142,9 @@ Vercel uses the Vite preset and the repository's committed lockfile. Configure t
 
 ## Verification
 
-The CI workflow installs from the lockfile, runs ESLint with zero allowed warnings, tests the demo isolation, CSV quoting, URL checks, ATS score and fixture consistency, then performs a production build. The sample pipeline's generated report is checked by the scraper CI.
+The CI workflow installs from the lockfile, runs ESLint with zero allowed warnings, tests the demo isolation, CSV quoting, URL checks, ATS score and fixture consistency, checks dependency advisories at high severity, then performs a production build. The sample pipeline's generated report is checked by the scraper CI.
+
+Live browser verification: all four listings, search and saved-item navigation, CSV and PDF downloads, ATS scoring, profile update and fresh-session reset. Latest production audit after compatible dependency updates reported zero vulnerabilities at the time of verification.
 
 Known operating boundaries: real account creation, email recovery and cross-account access require disposable-account integration tests; source freshness depends on authorized ingestion. The ATS score is a transparent heuristic, not a trained recruiting model or hiring prediction. PDF rendering and extraction dependencies are lazy-loaded; large optional bundles are a future optimization.
 

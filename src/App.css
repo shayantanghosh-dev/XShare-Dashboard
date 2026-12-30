@@ -530,12 +530,12 @@ select option { background: var(--surface2); }
 }
 
 /* Column widths — hackathon table only (not intern or scholar) */
-.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap) th:nth-child(1) { width: 32%; } /* Hackathon  */
-.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap) th:nth-child(2) { width: 13%; } /* Location   */
-.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap) th:nth-child(3) { width: 18%; } /* Dates      */
-.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap) th:nth-child(4) { width: 13%; } /* Prize      */
-.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap) th:nth-child(5) { width: 17%; } /* Themes     */
-.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap) th:nth-child(6) { width:  7%; } /* Save       */
+.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap):not(.job-table-wrap):not(.pipeline-table-wrap) th:nth-child(1) { width: 32%; } /* Hackathon  */
+.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap):not(.job-table-wrap):not(.pipeline-table-wrap) th:nth-child(2) { width: 13%; } /* Location   */
+.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap):not(.job-table-wrap):not(.pipeline-table-wrap) th:nth-child(3) { width: 18%; } /* Dates      */
+.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap):not(.job-table-wrap):not(.pipeline-table-wrap) th:nth-child(4) { width: 13%; } /* Prize      */
+.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap):not(.job-table-wrap):not(.pipeline-table-wrap) th:nth-child(5) { width: 17%; } /* Themes     */
+.table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap):not(.job-table-wrap):not(.pipeline-table-wrap) th:nth-child(6) { width:  7%; } /* Save       */
 
 .table-wrap thead {
   background: var(--surface2);
@@ -988,7 +988,7 @@ select option { background: var(--surface2); }
     min-width: 640px;
   }
 
-  .table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap) th:nth-child(n) { width: auto; }
+  .table-wrap:not(.intern-table-wrap):not(.scholar-table-wrap):not(.job-table-wrap):not(.pipeline-table-wrap) th:nth-child(n) { width: auto; }
 
   .table-wrap td {
     max-width: none;
