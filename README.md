@@ -108,7 +108,7 @@ The dashboard is statically hosted on Vercel. Browsing already synchronized reco
 | `resumes` | Structured documents |
 | `ats_reports` | Saved heuristic scoring results and optional job description |
 
-For a **new isolated Supabase project**, review and apply `db/opportunities.sql`, `db/migrations.sql`, then `db/opportunity_security.sql`. For an existing database, run `db/audit.sql`, back up, reconcile columns and constraints, and review RLS before any migration. Opportunity tables are authenticated read-only for ordinary users; private tables are user scoped. Verify account isolation using two disposable test accounts.
+For a **new isolated Supabase project**, review and apply the ordered files under `supabase/migrations/`. The original `db/` scripts are retained for schema reference and the audit query. For an existing database, run `db/audit.sql`, back up, reconcile columns, constraints and migration history, and review RLS before any migration. Opportunity tables are authenticated read-only for ordinary users; private tables are user scoped. CI uses two disposable PostgreSQL fixture identities to verify account isolation.
 
 ## Local development
 
