@@ -1,0 +1,50 @@
+name: Database verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  migrations-and-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture-password
+          POSTGRES_DB: xshare_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: fixture-password
+      PGDATABASE: xshare_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -v ON_ERROR_STOP=1 -f tests/sql/bootstrap.sql
+      - name: Apply ordered migrations and verify repeat application
+        run: |
+          for pass in 1 2; do
+            for migration in supabase/migrations/*.sql; do
+              psql -v ON_ERROR_STOP=1 -1 -f "$migration"
+            done
+          done
+      - run: psql -v ON_ERROR_STOP=1 -f tests/sql/rls.sql
+      - name: Restore synthetic PostgreSQL data and RLS
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$POSTGRES_CONTAINER" pg_dump -U postgres -d xshare_test --format=custom > /tmp/xshare-ci.dump
+          createdb xshare_restore
+          docker exec -i "$POSTGRES_CONTAINER" pg_restore -U postgres --exit-on-error --dbname=xshare_restore < /tmp/xshare-ci.dump
+          test "$(psql -d xshare_restore -Atc 'SELECT count(*) FROM public.resumes')" = 2
+          test "$(psql -d xshare_restore -Atc 'SELECT count(*) FROM public.ats_reports')" = 1
+          psql -d xshare_restore -v ON_ERROR_STOP=1 <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false);
+          DO $$ BEGIN
+            IF (SELECT count(*) FROM public.ats_reports) <> 0 THEN
+              RAISE EXCEPTION 'restored RLS permits cross-account report reads';
+            END IF;
+          END $$;
+          RESET ROLE;
+          SQL

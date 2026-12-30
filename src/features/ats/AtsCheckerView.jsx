@@ -7,7 +7,7 @@ import { ScoreRing } from '../../components/ScoreRing.jsx'
 import { UploadCloud, Paperclip } from 'lucide-react'
 
 const STATUS_ICON = { pass: '✓', warn: '!', fail: '✕' }
-const barColor = s => (s >= 80 ? '#16a34a' : s >= 50 ? '#d97706' : '#dc2626')
+const barColor = s => (s >= 80 ? '#166534' : s >= 50 ? '#92400e' : '#b91c1c')
 
 function CategoryRow({ cat }) {
   return (

@@ -1722,7 +1722,7 @@ export default function App({ demo = false, onExitDemo }) {
           <h2><span className="brand">XShare</span></h2>
           <div className="sync-line"><span className="sync-dot" />Refreshed · {lastSync}</div>
         </div>
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="Workspace navigation">
           {[...NAV_ITEMS, { id:"pipeline", Icon: CheckCircle2, label:"Pipeline" }].map(n => (
             <button
               key={n.id}
